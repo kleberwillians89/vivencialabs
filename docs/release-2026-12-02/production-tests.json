@@ -1,0 +1,26 @@
+{
+  "clarity": {
+    "tags": 1,
+    "requests": 1,
+    "loaded": true,
+    "formMasked": "true"
+  },
+  "official": {
+    "status": 405,
+    "body": "Metodo nao permitido.\n"
+  },
+  "vercel": {
+    "status": 502,
+    "ok": false,
+    "leadSaved": false,
+    "code": "APPS_SCRIPT_NOT_CONFIRMED",
+    "hasDownload": false
+  },
+  "pdf": {
+    "filename": "juventude-brasileira-e-o-hibridismo-neotropical.pdf",
+    "bytes": 42401170,
+    "error": null,
+    "via": "direct Supabase signed URL; independent storage test, not a confirmed registration"
+  },
+  "requestId": "b83309e7-0d87-48c9-9741-4160c303aa10"
+}

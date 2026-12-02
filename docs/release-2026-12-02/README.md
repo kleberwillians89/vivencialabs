@@ -29,4 +29,23 @@ O acesso independente à planilha pelo conector Google retornou 403 PERMISSION_D
 - PDF privado: Range HTTP 206, application/pdf, assinatura %PDF, 42.401.170 bytes (40,44 MiB), Content-Disposition attachment com nome oficial.
 - Prints pré-publicação: 1440-full.png e 390-full.png. Sem overflow horizontal, uma tag Clarity por página em ambas as larguras.
 
-Os registros de produção são acrescentados após a publicação. Capturas não incluem dados pessoais, segredos nem URLs assinadas.
+## Resultado em produção
+
+- Commit de implementação bbc37707c09434ea3f15f2a8d9074c1fc8624b2a, Vercel dpl_4ZumGdHFeJAJ1Q6k5qSVVjzvshQY: READY, production, alias vivencialabs.vercel.app confirmado.
+- Capturas 1440-full.png e 390-full.png renovadas no domínio oficial após publicação; sem overflow horizontal. Também foram capturadas e inspecionadas localmente antes do push.
+- Clarity no domínio oficial: **1 tag, 1 requisição, carregamento confirmado**. Formulário com data-clarity-mask=true.
+- Cadastro fictício TESTE no domínio oficial: **HTTP 405**. O proxy instalado ainda não permite POST.
+- Mesmo TESTE/UUID na API Vercel: **HTTP 502 APPS_SCRIPT_NOT_CONFIRMED**, leadSaved=false. Nenhuma URL assinada entregue ao cadastro sem confirmação. Implantação Web App ainda informa versão 1 e precisa ser atualizada para o Code.gs atual.
+- UUID de diagnóstico: b83309e7-0d87-48c9-9741-4160c303aa10. Reutilizar este UUID e os mesmos campos em eventual reteste; não gerar cadastros adicionais para o mesmo teste.
+- **Não foi possível confirmar uma linha real em Leads**: Apps Script não confirmou gravação e o conector da planilha retornou 403. Não se afirma zero linhas nem uma linha, pois falta acesso independente.
+- Teste isolado do armazenamento no Chrome: download completo oficial, **42.401.170 bytes**, nome juventude-brasileira-e-o-hibridismo-neotropical.pdf, sem erro. Este teste usa assinatura no servidor e não representa sucesso do cadastro.
+- Navegador com serviços simulados, 1440 e 390: assinatura falha após cadastro confirmado, retry mantém UUID/recibo, newsletter false, download automático e alternativa Baixar PDF aprovados.
+- Detalhes sem segredos: production-tests.json e browser-tests.json.
+
+## Pendências externas
+
+1. Upload de index.php e .htaccess em public_html/hibridismoneotropical/ na Locaweb. Pacote pronto: locaweb-hibridismoneotropical.zip. Sem alteração no DNS e sem PDF no proxy.
+2. Publicar apps-script/Code.gs como nova versão da implantação existente. Segredos permanecem nas propriedades do Apps Script e na Vercel; não entram no proxy.
+3. Conceder acesso à planilha à conta Google conectada para conferir o único registro TESTE e então repetir o fluxo completo pelo domínio oficial.
+
+Nenhum upload do PDF está pendente. Capturas não incluem dados pessoais, segredos nem URLs assinadas.
