@@ -1,3 +1,5 @@
+import { issueReceipt, verifyReceipt } from './download-receipt.mjs';
+import { signStudy } from './study-download.mjs';
 import { createAppsScriptWriter, appsScriptConfigured } from './apps-script.mjs';
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const failure = 'Não foi possível concluir a solicitação. Seus campos foram mantidos. Tente novamente.';
@@ -44,12 +46,23 @@ export function createLeadHandler({ env = process.env, fetchImpl = fetch, logger
     const lead = validateLead(input);
     if (!lead) return json(422, { ok: false, message: 'Confira os campos obrigatórios, o e-mail e a autorização de contato.' });
     // All file delivery is disabled, including direct legacy brandbook requests.
-    if (lead.material === 'brandbook' || input.downloadReceipt !== undefined) return json(409, { ok: false, code: 'DOWNLOAD_DISABLED', message: 'Downloads desativados. Cadastre seu interesse no estudo.' });
+    if (lead.material === 'brandbook' || (env.STUDY_DOWNLOAD_ENABLED !== 'true' && input.downloadReceipt !== undefined)) return json(409, { ok: false, code: 'DOWNLOAD_DISABLED', message: 'Downloads desativados. Cadastre seu interesse no estudo.' });
     lead.material = 'estudo';
+    if (input.downloadReceipt !== undefined && !verifyReceipt(input.downloadReceipt, lead, env)) return json(403, { ok: false, code: 'INVALID_RECEIPT' });
     if (!appsScriptConfigured(env)) return json(503, { ok: false, code: 'APPS_SCRIPT_NOT_CONFIGURED', message: failure });
     try {
-      const confirmation = await saveLead(lead);
+      const confirmation = input.downloadReceipt ? {} : await saveLead(lead);
       logger({ event: 'study_interest_confirmed', requestId: lead.request_id });
+      if (env.STUDY_DOWNLOAD_ENABLED === 'true') {
+        const downloadReceipt = input.downloadReceipt || issueReceipt(lead, env);
+        const saved = { ok: true, leadSaved: true, requestId: lead.request_id, downloadReceipt,
+          ...(Number.isInteger(confirmation.row) ? { row: confirmation.row } : {}), duplicate: confirmation.duplicate === true };
+        try {
+          return json(200, { ...saved, downloadUrl: await signStudy(env, fetchImpl), expiresIn: 300, message: 'Cadastro confirmado! Seu download está pronto.' });
+        } catch {
+          return json(200, { ...saved, code: 'SIGNING_FAILED', message: 'Cadastro confirmado! Não foi possível preparar o PDF. Tente baixar novamente.' });
+        }
+      }
       return json(200, { ok: true, leadSaved: true, requestId: lead.request_id,
         ...(Number.isInteger(confirmation.row) ? { row: confirmation.row } : {}),
         duplicate: confirmation.duplicate === true,

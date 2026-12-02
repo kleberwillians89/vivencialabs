@@ -43,8 +43,8 @@ if ($isLeadPost) {
         failResponse(413, 'Dados muito extensos.');
     }
     $payload = json_decode($postBody, true);
-    if (!is_array($payload) || ($payload['material'] ?? '') !== 'estudo' || isset($payload['downloadReceipt'])) {
-        failResponse(422, 'Somente cadastro de interesse no estudo e permitido.');
+    if (!is_array($payload) || ($payload['material'] ?? '') !== 'estudo') {
+        failResponse(422, 'Somente solicitacoes do estudo sao permitidas.');
     }
 }
 if ($rawPath === rtrim(BASE_PATH, '/') || $rawPath === BASE_PATH . 'index.php') {

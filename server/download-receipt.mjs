@@ -3,7 +3,7 @@ function digest(lead) { return createHash('sha256').update(JSON.stringify(lead))
 function key(env) { return env.LEAD_RECEIPT_SECRET || env.LEADS_SECRET || env.SUPABASE_SECRET_KEY; }
 export function issueReceipt(lead, env, now = Date.now()) {
   if (!key(env)) throw new Error('Receipt secret missing');
-  const body = Buffer.from(JSON.stringify({ scope: 'brandbook-lead-v1', id: lead.request_id, hash: digest(lead), exp: now + 3600000 })).toString('base64url');
+  const body = Buffer.from(JSON.stringify({ scope: 'study-lead-v1', id: lead.request_id, hash: digest(lead), exp: now + 3600000 })).toString('base64url');
   return `${body}.${createHmac('sha256', key(env)).update(`receipt.v1.${body}`).digest('base64url')}`;
 }
 export function verifyReceipt(token, lead, env, now = Date.now()) {
@@ -15,6 +15,6 @@ export function verifyReceipt(token, lead, env, now = Date.now()) {
     const actual = Buffer.from(signature, 'base64url');
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
     const value = JSON.parse(Buffer.from(body, 'base64url'));
-    return value.scope === 'brandbook-lead-v1' && value.id === lead.request_id && value.hash === digest(lead) && value.exp > now && value.exp <= now + 3600000;
+    return value.scope === 'study-lead-v1' && value.id === lead.request_id && value.hash === digest(lead) && value.exp > now && value.exp <= now + 3600000;
   } catch { return false; }
 }

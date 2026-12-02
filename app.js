@@ -140,6 +140,12 @@ let submitting = false;
 let lastPayload = '';
 let requestId = '';
 let confirmedPayload = '';
+let downloadReceipt = '';
+const downloadLink = document.createElement('a');
+downloadLink.className = 'button';
+downloadLink.textContent = 'Baixar PDF';
+downloadLink.hidden = true;
+status.after(downloadLink);
 // Resolve relative to the executing script, both at / and under the client folder.
 const applicationBase = new URL('.', document.querySelector('script[src*="app.js"]').src);
 const leadEndpoint = new URL('api/leads', applicationBase);
@@ -166,8 +172,8 @@ form.addEventListener('submit', async event => {
   const payload = Object.fromEntries(['name', 'email', 'company', 'role', 'support'].map(key => [key, form.elements[key].value.trim()]));
   Object.assign(payload, { material: 'estudo', consent: form.elements.consent.checked, newsletter: form.elements.newsletter.checked });
   const fingerprint = JSON.stringify(payload);
-  if (fingerprint === confirmedPayload) return;
-  if (fingerprint !== lastPayload) { requestId = crypto.randomUUID(); lastPayload = fingerprint; }
+  if (fingerprint === confirmedPayload && !downloadReceipt) return;
+  if (fingerprint !== lastPayload) { requestId = crypto.randomUUID(); lastPayload = fingerprint; downloadReceipt = ''; downloadLink.hidden = true; }
   submitting = true;
   submit.disabled = true;
   submit.textContent = 'Salvando cadastro…';
@@ -177,20 +183,26 @@ form.addEventListener('submit', async event => {
   try {
     const response = await fetch(leadEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, requestId }), signal: AbortSignal.timeout(35000),
+      body: JSON.stringify({ ...payload, requestId, ...(downloadReceipt ? { downloadReceipt } : {}) }), signal: AbortSignal.timeout(35000),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.ok !== true || result.leadSaved !== true || result.requestId !== requestId) throw new Error('Não foi possível confirmar seu cadastro. Seus campos foram mantidos. Tente novamente.');
     confirmedPayload = fingerprint;
     status.dataset.state = 'success';
-    status.textContent = 'Cadastro confirmado! Em breve, seu material será enviado por e-mail.';
+    status.textContent = result.message;
+    downloadReceipt = result.downloadReceipt || '';
+    if (result.downloadUrl) {
+      downloadLink.href = result.downloadUrl;
+      downloadLink.hidden = false;
+      downloadLink.click();
+    }
   } catch {
     status.dataset.state = 'error';
     status.textContent = 'Não foi possível confirmar seu cadastro. Seus campos foram mantidos. Tente novamente.';
   } finally {
     submitting = false;
     submit.disabled = false;
-    submit.textContent = status.dataset.state === 'error' ? 'Tentar novamente' : 'Cadastrar interesse';
+    submit.textContent = downloadReceipt ? 'Tentar baixar novamente' : status.dataset.state === 'error' ? 'Tentar novamente' : 'Cadastrar interesse';
     form.removeAttribute('aria-busy');
     status.scrollIntoView({ block: 'nearest' });
     status.focus({ preventScroll: true });

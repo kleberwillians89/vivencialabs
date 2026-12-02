@@ -1177,3 +1177,6 @@ tbody th { color: white; background: var(--pink); border-radius: 12px; font-weig
 @media (max-width: 720px) {
   #metodologia { width: 100vw; margin-left: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
 }
+
+/* Blue controls contrast with the pink movement cards. */
+.movement-next { background-color: var(--blue) !important; }
