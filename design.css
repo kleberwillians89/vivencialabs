@@ -18,7 +18,7 @@ h3 { font-family: var(--head-body); font-size: 28px; line-height: 33px; }
 .hero { height: 801px; }
 .hero-inner { height: 801px; min-height: 0; justify-content: flex-start; padding-top: 50px; padding-bottom: 0; }
 .hero .logo { width: 85px; height: 109px; object-fit: contain; }
-.hero h1 { font: 700 41px/48px var(--head); margin-top: 86px; }
+.hero h1 { font: 700 41px/48px var(--head); margin-top: 86px; letter-spacing: .015em; gap: 3px; }
 .hero h1 span { padding: 0 17px; }
 .hero-summary { position: absolute; top: 191px; left: 0; margin: 0; width: 341px; max-width: none; font: 700 19px/24px var(--head-body); }
 .hero-actions { width: 302px; gap: 10px; margin-top: 49px; }

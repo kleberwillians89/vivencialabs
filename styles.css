@@ -44,7 +44,7 @@ p { margin: .8rem 0 0; }
 .hero-art { position: absolute; right: 0; bottom: 0; width: min(76%, 1100px); height: 100%; object-fit: contain; object-position: center bottom; }
 .logo { width: clamp(3.2rem, 6vw, 5.3rem); }
 .hero h1 { display: grid; justify-items: start; font: 800 clamp(2rem, 3.4vw, 3.15rem)/1.03 var(--head); text-wrap: nowrap; margin-top: 1.5rem; }
-.hero h1 span { background: var(--red); padding: .065em .26em; }
+.hero h1 span { background: var(--pink); padding: .065em .26em; }
 .hero-summary { font-size: .92rem; max-width: 29ch; }
 .hero-actions { display: grid; width: min(100%, 19rem); gap: .5rem; margin-top: 1.4rem; }
 .button { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; color: white; border: 1px solid transparent; border-radius: .7rem; padding: .66rem 1.25rem; min-height: 44px; background: var(--pink); font-style: italic; }
